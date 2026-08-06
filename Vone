@@ -1,0 +1,162 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local localPlayer = Players.LocalPlayer
+local playerGui = localPlayer:WaitForChild("PlayerGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "CustomExecutorGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 550, 0, 320)
+mainFrame.Position = UDim2.new(0.5, -275, 0.5, -160)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Visible = false
+mainFrame.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 8)
+mainCorner.Parent = mainFrame
+
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "TitleLabel"
+titleLabel.Size = UDim2.new(1, -20, 0, 30)
+titleLabel.Position = UDim2.new(0, 10, 0, 5)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "SCRIPT EXECUTOR"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextSize = 14
+titleLabel.Font = Enum.Font.SourceSansBold
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Parent = mainFrame
+
+local leftPanel = Instance.new("Frame")
+leftPanel.Name = "LeftPanel"
+leftPanel.Size = UDim2.new(0, 230, 1, -45)
+leftPanel.Position = UDim2.new(0, 10, 0, 35)
+leftPanel.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
+leftPanel.BorderSizePixel = 0
+leftPanel.Parent = mainFrame
+
+local leftCorner = Instance.new("UICorner")
+leftCorner.CornerRadius = UDim.new(0, 6)
+leftCorner.Parent = leftPanel
+
+local demoLabel = Instance.new("TextLabel")
+demoLabel.Size = UDim2.new(1, -20, 1, -20)
+demoLabel.Position = UDim2.new(0, 10, 0, 10)
+demoLabel.BackgroundTransparency = 1
+demoLabel.Text = "■ ESP\n  Style: Box\n  Glow Transparency [ 0.71 ]\n  Color Strength [ 0.9 ]\n\n■ Colored Models\n  Yokai World\n  Yokai Snow"
+demoLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+demoLabel.TextSize = 13
+demoLabel.Font = Enum.Font.Code
+demoLabel.TextYAlignment = Enum.TextYAlignment.Top
+demoLabel.TextXAlignment = Enum.TextXAlignment.Left
+demoLabel.Parent = leftPanel
+
+local scriptBox = Instance.new("TextBox")
+scriptBox.Name = "ScriptTextBox"
+scriptBox.Size = UDim2.new(0, 285, 0, 200)
+scriptBox.Position = UDim2.new(0, 255, 0, 35)
+scriptBox.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+scriptBox.BorderSizePixel = 1
+scriptBox.BorderColor3 = Color3.fromRGB(60, 60, 60)
+scriptBox.Text = "-- Paste your script here..."
+scriptBox.TextColor3 = Color3.fromRGB(0, 255, 150)
+scriptBox.TextSize = 13
+scriptBox.Font = Enum.Font.Code
+scriptBox.TextXAlignment = Enum.TextXAlignment.Left
+scriptBox.TextYAlignment = Enum.TextYAlignment.Top
+scriptBox.ClearTextOnFocus = false
+scriptBox.MultiLine = true
+scriptBox.Parent = mainFrame
+
+local boxCorner = Instance.new("UICorner")
+boxCorner.CornerRadius = UDim.new(0, 6)
+boxCorner.Parent = scriptBox
+
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Name = "StatusLabel"
+statusLabel.Size = UDim2.new(0, 285, 0, 25)
+statusLabel.Position = UDim2.new(0, 255, 0, 245)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = "Status: Ready"
+statusLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+statusLabel.TextSize = 12
+statusLabel.Font = Enum.Font.SourceSansItalic
+statusLabel.TextXAlignment = Enum.TextXAlignment.Left
+statusLabel.Parent = mainFrame
+
+local execButton = Instance.new("TextButton")
+execButton.Name = "ExecuteButton"
+execButton.Size = UDim2.new(0, 120, 0, 35)
+execButton.Position = UDim2.new(0, 420, 0, 275)
+execButton.BackgroundColor3 = Color3.fromRGB(0, 180, 100)
+execButton.Text = "EXECUTE"
+execButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+execButton.TextSize = 14
+execButton.Font = Enum.Font.SourceSansBold
+execButton.Parent = mainFrame
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0, 6)
+btnCorner.Parent = execButton
+
+local toggleButton = Instance.new("TextButton")
+toggleButton.Name = "ToggleButton"
+toggleButton.Size = UDim2.new(0, 60, 0, 30)
+toggleButton.Position = UDim2.new(0, 20, 1, -50)
+toggleButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+toggleButton.BorderSizePixel = 0
+toggleButton.Text = "[ UI ]"
+toggleButton.TextColor3 = Color3.fromRGB(0, 255, 150)
+toggleButton.TextSize = 14
+toggleButton.Font = Enum.Font.SourceSansBold
+toggleButton.Parent = screenGui
+
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(0, 6)
+toggleCorner.Parent = toggleButton
+
+toggleButton.MouseButton1Click:Connect(function()
+	mainFrame.Visible = not mainFrame.Visible
+end)
+
+execButton.MouseButton1Click:Connect(function()
+	local code = scriptBox.Text
+	
+	if code == "" or code == "-- Paste your script here..." then
+		statusLabel.Text = "Error: Script is empty!"
+		statusLabel.TextColor3 = Color3.fromRGB(255, 50, 50)
+		return
+	end
+	
+	local success, syntaxError = loadstring(code)
+	
+	if not success then
+		statusLabel.Text = "This is not a valid script."
+		statusLabel.TextColor3 = Color3.fromRGB(255, 50, 50)
+		warn("Script Error: " .. tostring(syntaxError))
+	else
+		statusLabel.Text = "Executing script..."
+		statusLabel.TextColor3 = Color3.fromRGB(50, 255, 50)
+		
+		local runSuccess, runtimeError = pcall(function()
+			task.spawn(success)
+		end)
+		
+		if runSuccess then
+			statusLabel.Text = "Successfully executed!"
+			statusLabel.TextColor3 = Color3.fromRGB(0, 255, 150)
+		else
+			statusLabel.Text = "Runtime Error occurred."
+			statusLabel.TextColor3 = Color3.fromRGB(255, 100, 50)
+			warn("Runtime Error: " .. tostring(runtimeError))
+		end
+	end
+end)
